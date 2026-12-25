@@ -533,6 +533,14 @@
     document.body.style.overflow = "hidden";
   });
 
+  document.getElementById("dock-resume-btn")?.addEventListener("click", () => {
+    if (!resumeModal || !resumeBody) return;
+    resumeBody.innerHTML = buildResume();
+    resumeModal.classList.add("open");
+    resumeModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  });
+
   document.getElementById("resume-modal-close")?.addEventListener("click", () => closeModal(resumeModal));
   document.getElementById("print-resume-btn")?.addEventListener("click", () => window.print());
   resumeModal?.addEventListener("click", (e) => {
@@ -550,6 +558,7 @@
   const header = document.getElementById("site-header");
   const progressLine = document.getElementById("scroll-line-bar");
   const navLinks = Array.from(document.querySelectorAll(".nav a"));
+  const dockLinks = Array.from(document.querySelectorAll(".mobile-dock a"));
   const sections = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
 
   function onScroll() {
@@ -566,6 +575,7 @@
       if (sec.offsetTop - 140 <= y) activeId = sec.id;
     }
     navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${activeId}`));
+    dockLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${activeId}`));
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
