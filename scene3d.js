@@ -1,5 +1,6 @@
-// Monochrome 3D Particle Sculpture & Interactive Wave Field
-// Inspired by dhvanil.in's minimalist black particle canvas, elevated into WebGL 3D.
+// Custom GLSL Monochrome 3D Particle Sculpture & Telemetry Globe
+// Built with GPU vertex/fragment shaders: anti-aliased circular points,
+// Fresnel rim depth shading, organic surface flow, cursor repulsion, and click ripple.
 
 (function () {
   const canvas = document.getElementById("bg-3d");
@@ -14,7 +15,9 @@
     tx: 0,
     ty: 0,
     scroll: 0,
-    active: false
+    active: false,
+    rippleTime: -10,
+    rippleOrigin: [0, 0, 1]
   };
 
   window.addEventListener("pointermove", (e) => {
@@ -47,119 +50,282 @@
       return false;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x09090b, 0.042);
+    scene.fog = new THREE.FogExp2(0x09090b, 0.04);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 80);
-    camera.position.set(0, 0.4, 11.5);
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 80);
+    camera.position.set(0, 0.35, 11.4);
 
     const group = new THREE.Group();
     scene.add(group);
 
-    // 1. Fibonacci Particle Sphere (matte architectural monochrome, cursor-reactive)
-    const count = 2200;
-    const basePositions = new Float32Array(count * 3);
+    // 1. Fibonacci Particle Sphere with Custom GLSL ShaderMaterial
+    const count = 3600;
     const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    const radius = 2.65;
+    const normals = new Float32Array(count * 3);
+    const seeds = new Float32Array(count);
+    const sizes = new Float32Array(count);
+    const radius = 2.62;
 
     for (let i = 0; i < count; i++) {
       const i3 = i * 3;
       const phi = Math.acos(1 - (2 * (i + 0.5)) / count);
       const theta = Math.PI * (1 + Math.sqrt(5)) * i;
 
-      // Subtle layered shell variation for crisp depth
-      const r = radius + (i % 17 === 0 ? 0.22 : (i % 7 === 0 ? -0.14 : 0));
-      const x = r * Math.sin(phi) * Math.cos(theta);
-      const y = r * Math.cos(phi);
-      const z = r * Math.sin(phi) * Math.sin(theta);
+      const nx = Math.sin(phi) * Math.cos(theta);
+      const ny = Math.cos(phi);
+      const nz = Math.sin(phi) * Math.sin(theta);
 
-      basePositions[i3] = positions[i3] = x;
-      basePositions[i3 + 1] = positions[i3 + 1] = y;
-      basePositions[i3 + 2] = positions[i3 + 2] = z;
+      // Subtle layered shell depth for sculptural volume
+      const shell = i % 23 === 0 ? 1.075 : i % 11 === 0 ? 0.94 : 1.0;
+      const r = radius * shell;
 
-      // Restraint: pure zinc-to-white tonal ramp
-      const shade = 0.52 + 0.48 * Math.abs(Math.cos(phi * 1.5));
-      colors[i3] = shade;
-      colors[i3 + 1] = shade;
-      colors[i3 + 2] = Math.min(1, shade + 0.03);
+      positions[i3] = nx * r;
+      positions[i3 + 1] = ny * r;
+      positions[i3 + 2] = nz * r;
+
+      normals[i3] = nx;
+      normals[i3 + 1] = ny;
+      normals[i3 + 2] = nz;
+
+      seeds[i] = (i * 1.6180339) % 1.0;
+      sizes[i] = i % 23 === 0 ? 1.55 : i % 5 === 0 ? 1.2 : 0.9;
     }
 
     const sphereGeo = new THREE.BufferGeometry();
     sphereGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    sphereGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    sphereGeo.setAttribute("aNormal", new THREE.BufferAttribute(normals, 3));
+    sphereGeo.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+    sphereGeo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
 
-    const sphereMat = new THREE.PointsMaterial({
-      size: 0.038,
-      vertexColors: true,
+    const uniforms = {
+      uTime: { value: 0 },
+      uPixelRatio: { value: dpr },
+      uOpacity: { value: 1.0 },
+      uCursor: { value: new THREE.Vector3(99, 99, 99) },
+      uCursorStrength: { value: 0.0 },
+      uRippleTime: { value: -10.0 },
+      uRippleOrigin: { value: new THREE.Vector3(0, 0, 1) }
+    };
+
+    const vertexShader = /* glsl */ `
+      attribute vec3 aNormal;
+      attribute float aSeed;
+      attribute float aSize;
+
+      uniform float uTime;
+      uniform float uPixelRatio;
+      uniform vec3 uCursor;
+      uniform float uCursorStrength;
+      uniform float uRippleTime;
+      uniform vec3 uRippleOrigin;
+
+      varying float vShade;
+      varying float vHighlight;
+
+      void main() {
+        vec3 p = position;
+        vec3 n = normalize(aNormal);
+
+        // Smooth GPU surface flow (topographic harmonic wave)
+        float flow = sin(n.x * 3.1 + uTime * 0.72) *
+                     cos(n.y * 2.8 - uTime * 0.58) *
+                     sin(n.z * 3.4 + uTime * 0.45);
+        float micro = sin(uTime * 1.1 + aSeed * 6.28318) * 0.028;
+        p += n * (flow * 0.145 + micro);
+
+        // Click shockwave ripple propagating across sphere surface
+        float rippleAge = uTime - uRippleTime;
+        float rippleBoost = 0.0;
+        if (rippleAge > 0.0 && rippleAge < 2.2) {
+          float angDist = acos(clamp(dot(n, normalize(uRippleOrigin)), -1.0, 1.0));
+          float wavePos = rippleAge * 1.65;
+          float band = exp(-pow((angDist - wavePos) * 5.2, 2.0));
+          float fade = (1.0 - rippleAge / 2.2);
+          p += n * (band * fade * 0.24);
+          rippleBoost = band * fade;
+        }
+
+        // Tactile cursor repulsion (dhvanil.in signature interaction in 3D)
+        vec3 toPoint = p - uCursor;
+        float dist = length(toPoint);
+        float repelRadius = 1.45;
+        float repel = 0.0;
+        if (dist < repelRadius && dist > 0.001) {
+          repel = pow(1.0 - dist / repelRadius, 1.8) * uCursorStrength;
+          p += normalize(toPoint) * repel * 0.72;
+          p += n * repel * 0.18;
+        }
+
+        vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+
+        // Compute view-space Fresnel rim lighting for sculptural 3D volume
+        vec3 viewNormal = normalize(normalMatrix * n);
+        vec3 viewDir = normalize(-mvPosition.xyz);
+        float ndotv = dot(viewNormal, viewDir);
+        float front = smoothstep(-0.85, 0.75, ndotv);
+        float rim = pow(1.0 - clamp(abs(ndotv), 0.0, 1.0), 2.1);
+
+        vShade = mix(0.16, 0.92, front * 0.78 + rim * 0.65);
+        vHighlight = clamp(repel * 1.15 + rippleBoost * 0.9 + rim * 0.28, 0.0, 1.0);
+
+        float baseSize = (18.5 * aSize + rippleBoost * 7.0 + repel * 6.5) * uPixelRatio;
+        gl_PointSize = clamp(baseSize / -mvPosition.z, 1.2, 14.0);
+      }
+    `;
+
+    const fragmentShader = /* glsl */ `
+      uniform float uOpacity;
+      varying float vShade;
+      varying float vHighlight;
+
+      void main() {
+        vec2 uv = gl_PointCoord - vec2(0.5);
+        float d = length(uv);
+        if (d > 0.5) discard;
+
+        // Crisp anti-aliased dot with subtle soft core
+        float alpha = smoothstep(0.5, 0.16, d);
+        float core = smoothstep(0.28, 0.0, d) * 0.22;
+
+        // Pure architectural monochrome (zinc-silver to crisp white)
+        vec3 baseCol = mix(vec3(0.58, 0.59, 0.63), vec3(0.98, 0.98, 1.0), vShade);
+        vec3 finalCol = mix(baseCol, vec3(1.0), vHighlight * 0.75 + core);
+
+        gl_FragColor = vec4(finalCol, alpha * vShade * uOpacity);
+      }
+    `;
+
+    const sphereMat = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader,
       transparent: true,
-      opacity: 0.88,
       depthWrite: false
     });
 
     const spherePoints = new THREE.Points(sphereGeo, sphereMat);
     group.add(spherePoints);
 
-    // 2. Subtle inner geodesic structural wireframe (very low opacity)
-    const innerGeo = new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1.75, 1));
+    // 2. Subtle inner precision wireframe core (very low opacity)
+    const innerGeo = new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1.52, 1));
     const innerMat = new THREE.LineBasicMaterial({
       color: 0xa1a1aa,
       transparent: true,
-      opacity: 0.09
+      opacity: 0.08
     });
     const innerWire = new THREE.LineSegments(innerGeo, innerMat);
     group.add(innerWire);
 
-    // 3. Precision hairline orbital rings (matte silver)
-    const ring1 = new THREE.Mesh(
-      new THREE.TorusGeometry(3.25, 0.006, 8, 160),
-      new THREE.MeshBasicMaterial({ color: 0x71717a, transparent: true, opacity: 0.22 })
-    );
-    ring1.rotation.x = Math.PI * 0.42;
-    ring1.rotation.y = 0.28;
-    group.add(ring1);
+    // 3. Precision engineering gimbal rings (latitude/meridian arcs)
+    function createArcRing(r, rx, ry, color, opacity) {
+      const mesh = new THREE.Mesh(
+        new THREE.TorusGeometry(r, 0.0055, 8, 180),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity })
+      );
+      mesh.rotation.x = rx;
+      mesh.rotation.y = ry;
+      group.add(mesh);
+      return mesh;
+    }
 
-    const ring2 = new THREE.Mesh(
-      new THREE.TorusGeometry(3.75, 0.004, 8, 160),
-      new THREE.MeshBasicMaterial({ color: 0x52525b, transparent: true, opacity: 0.16 })
-    );
-    ring2.rotation.x = -Math.PI * 0.34;
-    ring2.rotation.y = -0.45;
-    group.add(ring2);
+    const ringOuter = createArcRing(3.18, Math.PI * 0.43, 0.26, 0x71717a, 0.24);
+    const ringMid = createArcRing(3.58, -Math.PI * 0.31, -0.44, 0x52525b, 0.16);
+    const ringEquinox = createArcRing(2.86, Math.PI * 0.5, 0.0, 0xa1a1aa, 0.1);
 
-    // 4. Minimalist ambient topographic dot plane far beneath
-    const gx = 42;
-    const gz = 26;
+    // 4. Subtle orbital reference ticks (4 tiny nodes on outer gimbal ring)
+    const tickMat = new THREE.MeshBasicMaterial({
+      color: 0xe4e4e7,
+      transparent: true,
+      opacity: 0.55
+    });
+    const ticks = [];
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), tickMat);
+      dot.position.set(Math.cos(a) * 3.18, Math.sin(a) * 3.18, 0);
+      ringOuter.add(dot);
+      ticks.push(dot);
+    }
+
+    // 5. Minimalist topographic dot horizon plane with round shader points
+    const gx = 46;
+    const gz = 28;
     const planeCount = gx * gz;
     const planePos = new Float32Array(planeCount * 3);
-    const planeBaseY = new Float32Array(planeCount);
     let idx = 0;
     for (let ix = 0; ix < gx; ix++) {
       for (let iz = 0; iz < gz; iz++) {
-        const x = (ix - gx / 2) * 0.65;
-        const z = (iz - gz / 2) * 0.65 - 2;
-        const y = -4.3;
-        planePos[idx * 3] = x;
-        planePos[idx * 3 + 1] = y;
-        planePos[idx * 3 + 2] = z;
-        planeBaseY[idx] = y;
+        planePos[idx * 3] = (ix - gx / 2) * 0.62;
+        planePos[idx * 3 + 1] = -4.25;
+        planePos[idx * 3 + 2] = (iz - gz / 2) * 0.62 - 2.0;
         idx++;
       }
     }
     const planeGeo = new THREE.BufferGeometry();
     planeGeo.setAttribute("position", new THREE.BufferAttribute(planePos, 3));
-    const planeMat = new THREE.PointsMaterial({
-      color: 0x71717a,
-      size: 0.032,
+
+    const planeUniforms = {
+      uTime: { value: 0 },
+      uPixelRatio: { value: dpr }
+    };
+    const planeMat = new THREE.ShaderMaterial({
+      uniforms: planeUniforms,
+      vertexShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying float vAlpha;
+        void main() {
+          vec3 p = position;
+          float wave = sin(p.x * 0.34 + uTime * 0.55) * 0.19 +
+                       cos(p.z * 0.38 + uTime * 0.44) * 0.15;
+          p.y += wave;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          float distFade = smoothstep(26.0, 6.0, -mv.z);
+          vAlpha = distFade * 0.28;
+          gl_PointSize = clamp((13.0 * uPixelRatio) / -mv.z, 1.0, 4.5);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying float vAlpha;
+        void main() {
+          float d = length(gl_PointCoord - vec2(0.5));
+          if (d > 0.5) discard;
+          float a = smoothstep(0.5, 0.12, d);
+          gl_FragColor = vec4(0.63, 0.63, 0.67, a * vAlpha);
+        }
+      `,
       transparent: true,
-      opacity: 0.28,
       depthWrite: false
     });
     const dotPlane = new THREE.Points(planeGeo, planeMat);
     scene.add(dotPlane);
+
+    // Click ripple on sphere surface
+    const rayVec = new THREE.Vector3();
+    const localCursor = new THREE.Vector3();
+
+    window.addEventListener("pointerdown", (e) => {
+      if (pointer.scroll > 0.45) return;
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = -(e.clientY / window.innerHeight) * 2 + 1;
+      rayVec.set(nx, ny, 0.5).unproject(camera);
+      const dir = rayVec.sub(camera.position).normalize();
+      const dist = (0 - camera.position.z) / dir.z;
+      const hit = camera.position.clone().add(dir.multiplyScalar(dist));
+      group.worldToLocal(hit);
+      if (hit.length() < 4.5) {
+        hit.normalize();
+        uniforms.uRippleOrigin.value.copy(hit);
+        uniforms.uRippleTime.value = uniforms.uTime.value;
+      }
+    }, { passive: true });
 
     function onResize() {
       const w = window.innerWidth;
@@ -170,13 +336,9 @@
     }
     window.addEventListener("resize", onResize);
 
-    // Temp vectors for cursor repulsion in local sphere space
-    const rayVec = new THREE.Vector3();
-    const localCursor = new THREE.Vector3();
-    const tmpPos = new THREE.Vector3();
-
     let last = performance.now();
     let t = 0;
+    let cursorSmooth = 0;
 
     function animate(now) {
       requestAnimationFrame(animate);
@@ -184,16 +346,17 @@
       last = now;
       if (!prefersReduced) t += dt;
 
+      uniforms.uTime.value = t;
+      planeUniforms.uTime.value = t;
+
       pointer.x += (pointer.tx - pointer.x) * 0.06;
       pointer.y += (pointer.ty - pointer.y) * 0.06;
 
       const isDesktop = window.innerWidth >= 960;
       const s = pointer.scroll;
 
-      // Keep the sculpture framed cleanly on the right of the hero,
-      // then gently fade/recede as the reader scrolls into dense content.
-      const targetX = isDesktop ? 2.85 + s * 1.4 : 0;
-      const targetY = isDesktop ? 0.15 - s * 0.7 : 0.85;
+      const targetX = isDesktop ? 2.85 + s * 1.35 : 0;
+      const targetY = isDesktop ? 0.12 - s * 0.65 : 0.8;
       const targetScale = isDesktop ? 1.0 - s * 0.18 : 0.68;
 
       group.position.x += (targetX - group.position.x) * 0.05;
@@ -201,83 +364,39 @@
       const curScale = group.scale.x + (targetScale - group.scale.x) * 0.05;
       group.scale.setScalar(curScale);
 
-      // Dim subtly past the hero so body typography stays razor sharp
-      const heroFade = Math.max(0.18, 1 - s * 1.35);
-      sphereMat.opacity = 0.88 * heroFade;
-      ring1.material.opacity = 0.24 * heroFade;
-      ring2.material.opacity = 0.16 * heroFade;
-      innerMat.opacity = 0.09 * heroFade;
+      // Gentle dim past the hero so editorial copy stays crystal clear
+      const heroFade = Math.max(0.18, 1 - s * 1.32);
+      uniforms.uOpacity.value = heroFade;
+      ringOuter.material.opacity = 0.24 * heroFade;
+      ringMid.material.opacity = 0.16 * heroFade;
+      ringEquinox.material.opacity = 0.1 * heroFade;
+      innerMat.opacity = 0.08 * heroFade;
+      tickMat.opacity = 0.55 * heroFade;
 
-      group.rotation.y = t * 0.11 + pointer.x * 0.25 + s * 1.1;
-      group.rotation.x = pointer.y * 0.14 + Math.sin(t * 0.2) * 0.05;
-      innerWire.rotation.y = -t * 0.14;
-      ring1.rotation.z = t * 0.08;
-      ring2.rotation.z = -t * 0.06;
+      group.rotation.y = t * 0.095 + pointer.x * 0.22 + s * 1.05;
+      group.rotation.x = pointer.y * 0.12 + Math.sin(t * 0.18) * 0.05;
+      innerWire.rotation.y = -t * 0.13;
+      innerWire.rotation.x = t * 0.06;
+      ringOuter.rotation.z = t * 0.09;
+      ringMid.rotation.z = -t * 0.06;
+      ringEquinox.rotation.z = t * 0.04;
 
-      // Subtle tactile cursor repulsion on the 3D sphere dots (dhvanil.in nod)
-      if (!prefersReduced) {
-        const posAttr = sphereGeo.attributes.position;
-        const arr = posAttr.array;
+      // Update cursor uniform smoothly in local sphere coordinates
+      const wantStrength = pointer.active && s < 0.45 && !prefersReduced ? 1.0 : 0.0;
+      cursorSmooth += (wantStrength - cursorSmooth) * 0.1;
+      uniforms.uCursorStrength.value = cursorSmooth;
 
-        if (pointer.active && s < 0.45) {
-          rayVec.set(pointer.tx, pointer.ty, 0.5).unproject(camera);
-          const dir = rayVec.sub(camera.position).normalize();
-          const dist = (0 - camera.position.z) / dir.z;
-          localCursor.copy(camera.position).add(dir.multiplyScalar(dist));
-          group.worldToLocal(localCursor);
-        } else {
-          localCursor.set(999, 999, 999);
-        }
-
-        for (let i = 0; i < count; i++) {
-          const i3 = i * 3;
-          const bx = basePositions[i3];
-          const by = basePositions[i3 + 1];
-          const bz = basePositions[i3 + 2];
-
-          // Gentle organic breathing wave
-          const wave = Math.sin(t * 1.1 + bx * 0.9 + by * 0.7) * 0.045;
-          let tx = bx * (1 + wave * 0.22);
-          let ty = by * (1 + wave * 0.22);
-          let tz = bz * (1 + wave * 0.22);
-
-          if (pointer.active && s < 0.45) {
-            const dx = tx - localCursor.x;
-            const dy = ty - localCursor.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < 1.35) {
-              const force = (1 - Math.sqrt(d2) / Math.sqrt(1.35)) * 0.65;
-              const len = Math.max(0.01, Math.sqrt(d2));
-              tx += (dx / len) * force;
-              ty += (dy / len) * force;
-              tmpPos.set(tx, ty, tz);
-              tz += force * 0.35;
-            }
-          }
-
-          arr[i3] += (tx - arr[i3]) * 0.12;
-          arr[i3 + 1] += (ty - arr[i3 + 1]) * 0.12;
-          arr[i3 + 2] += (tz - arr[i3 + 2]) * 0.12;
-        }
-        posAttr.needsUpdate = true;
-
-        // Subtle undulating horizon dot plane
-        const pAttr = planeGeo.attributes.position;
-        const pArr = pAttr.array;
-        for (let i = 0; i < planeCount; i++) {
-          const p3 = i * 3;
-          const x = pArr[p3];
-          const z = pArr[p3 + 2];
-          pArr[p3 + 1] =
-            planeBaseY[i] +
-            Math.sin(x * 0.35 + t * 0.65) * 0.18 +
-            Math.cos(z * 0.4 + t * 0.5) * 0.14;
-        }
-        pAttr.needsUpdate = true;
+      if (cursorSmooth > 0.01) {
+        rayVec.set(pointer.tx, pointer.ty, 0.5).unproject(camera);
+        const dir = rayVec.sub(camera.position).normalize();
+        const dist = (0 - camera.position.z) / dir.z;
+        localCursor.copy(camera.position).add(dir.multiplyScalar(dist));
+        group.worldToLocal(localCursor);
+        uniforms.uCursor.value.lerp(localCursor, 0.22);
       }
 
-      camera.position.x += (pointer.x * 0.32 - camera.position.x) * 0.04;
-      camera.position.y += (0.4 + pointer.y * 0.2 - camera.position.y) * 0.04;
+      camera.position.x += (pointer.x * 0.28 - camera.position.x) * 0.04;
+      camera.position.y += (0.35 + pointer.y * 0.18 - camera.position.y) * 0.04;
       camera.lookAt(0, 0, 0);
 
       renderer.render(scene, camera);
