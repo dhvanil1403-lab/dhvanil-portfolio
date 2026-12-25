@@ -124,7 +124,7 @@
       repo: "https://github.com/aekads/",
       repoLabel: "github.com/aekads"
     },
-    "banas-route": {
+    "route-optimization": {
       nodes: [
         { label: "Dispatch UI", sub: "Stops & Orders" },
         { label: "Route Engine", sub: "Node · Express" },
