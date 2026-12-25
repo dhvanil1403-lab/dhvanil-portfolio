@@ -218,9 +218,9 @@ window.RESUME_DATA = {
         "Provides immediate visibility into live system states and supports proactive issue resolution."
     },
     {
-      id: "banas-route",
-      title: "Banas Route Optimization",
-      shortTitle: "Banas Route Optimization",
+      id: "route-optimization",
+      title: "Route Optimization",
+      shortTitle: "Route Optimization",
       category: "Logistics & HRMS",
       badge: "Logistics",
       accent: "#f59e0b",
