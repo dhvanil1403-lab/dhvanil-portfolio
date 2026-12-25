@@ -379,6 +379,34 @@ window.RESUME_DATA = {
         "Aggregating counts and date ranges directly in PostgreSQL before streaming formatted PDF or Excel output keeps Node.js memory usage low and makes exports fast and repeatable."
       ],
       tags: ["PostgreSQL", "Node.js", "RBAC", "JWT", "PDF/Excel"]
+    },
+    {
+      id: "postgres-indexing",
+      date: "Architecture Note",
+      title: "PostgreSQL indexing & query tuning for operational dashboards",
+      summary:
+        "Keeping live device metrics, attendance logs, and report aggregations fast as tables grow.",
+      readTime: "3 min read",
+      body: [
+        "Operational dashboards and HRMS systems accumulate time-series rows quickly — heartbeat logs, screen play proofs, and daily attendance entries can slow down unindexed aggregations in weeks.",
+        "Adding composite B-tree indexes aligned to real filter patterns (for example, `(entity_id, created_at DESC)`) and pushing date-range grouping into PostgreSQL queries eliminates full-table scans and avoids pulling thousands of raw rows into Node.js memory.",
+        "Regularly checking slow queries with `EXPLAIN ANALYZE` and keeping Sequelize associations explicit (selecting only needed columns) keeps dashboard endpoints responsive and predictable."
+      ],
+      tags: ["PostgreSQL", "SQL", "Sequelize", "Performance"]
+    },
+    {
+      id: "jwt-rbac-design",
+      date: "Architecture Note",
+      title: "Designing multi-role JWT & RBAC authorization in Node.js",
+      summary:
+        "Structuring authentication middleware, hashed credentials, and permission checks across Express APIs.",
+      readTime: "3 min read",
+      body: [
+        "Multi-team platforms like DOOH CMS, TaskFlow Pro, and HRMS need strict boundaries between admins, managers, operators, and viewers without duplicating authorization logic in every route handler.",
+        "Password hashing uses bcrypt, while signed JWT access tokens carry minimal identity claims verified in a central Express middleware layer. A dedicated permission-check helper then validates the caller's role and resource scope before hitting controllers.",
+        "Keeping role definitions explicit and denying by default prevents accidental data exposure as new endpoints and reporting exports are added."
+      ],
+      tags: ["Node.js", "Express.js", "JWT", "bcrypt", "RBAC"]
     }
   ],
 
