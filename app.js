@@ -23,6 +23,41 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
   }
 
+  function observeMotionItems() {
+    const targets = document.querySelectorAll(
+      ".section-head, .project-item, .about-layout > *, .exp-row, .note-row, .stack-row, .repo-row, .contact-info, .contact-form"
+    );
+
+    if (!window._motionObserver && "IntersectionObserver" in window) {
+      window._motionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in-view");
+              window._motionObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+      );
+    }
+
+    targets.forEach((el, idx) => {
+      if (el.dataset.motionReady) return;
+      el.dataset.motionReady = "1";
+      el.classList.add("motion-item");
+      const siblingIdx = el.parentElement
+        ? Array.from(el.parentElement.children).indexOf(el)
+        : idx;
+      el.style.setProperty("--delay", `${Math.min(siblingIdx, 5) * 45}ms`);
+      if (window._motionObserver) {
+        window._motionObserver.observe(el);
+      } else {
+        el.classList.add("in-view");
+      }
+    });
+  }
+
   // 1. Selected Work / Projects
   const categories = ["All", ...new Set(data.projects.map((p) => p.category))];
   const projFilters = document.getElementById("project-filters");
@@ -77,7 +112,13 @@
         const p = data.projects.find((item) => item.id === btn.dataset.id);
         if (p) openProjectModal(p);
       });
+      btn.addEventListener("pointermove", (e) => {
+        const r = btn.getBoundingClientRect();
+        btn.style.setProperty("--px", `${((e.clientX - r.left) / r.width) * 100}%`);
+        btn.style.setProperty("--py", `${((e.clientY - r.top) / r.height) * 100}%`);
+      });
     });
+    observeMotionItems();
   }
 
   const projectModal = document.getElementById("project-modal");
@@ -372,6 +413,7 @@
         </a>`
       )
       .join("");
+    if (typeof observeMotionItems === "function") observeMotionItems();
   }
 
   document.querySelectorAll("#repo-filters .tab").forEach((btn) => {
@@ -504,14 +546,20 @@
     }
   });
 
-  // 7. Sticky header + active nav link
+  // 7. Sticky header + hairline progress bar + active nav link
   const header = document.getElementById("site-header");
+  const progressLine = document.getElementById("scroll-line-bar");
   const navLinks = Array.from(document.querySelectorAll(".nav a"));
   const sections = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
 
   function onScroll() {
     const y = window.scrollY;
     header?.classList.toggle("scrolled", y > 24);
+
+    if (progressLine) {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      progressLine.style.width = `${Math.min(100, (y / max) * 100)}%`;
+    }
 
     let activeId = "";
     for (const sec of sections) {
@@ -521,6 +569,8 @@
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+
+  observeMotionItems();
 
   // Mobile nav
   const menuBtn = document.getElementById("menu-btn");
