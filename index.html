@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dhvanil Patel (Patel Dhvanil) — Full Stack Software Engineer</title>
+  <meta
+    name="description"
+    content="Official portfolio of Dhvanil Patel (Patel Dhvanil), Full Stack Software Engineer and Backend Specialist from Gujarat, India. 5+ years building Node.js, PostgreSQL, React, WebRTC, Socket.IO, and DOOH systems."
+  />
+  <meta
+    name="keywords"
+    content="Dhvanil Patel, Patel Dhvanil, dhvanil.in, Full Stack Software Engineer, Backend Specialist, Node.js Developer, PostgreSQL, React.js, WebRTC, Socket.IO, DOOH, AekAds, Gujarat, Gandhinagar"
+  />
+  <meta name="author" content="Dhvanil Patel" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://dhvanil.in/" />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dhvanil.in/" />
+  <meta property="og:site_name" content="Dhvanil Patel" />
+  <meta property="og:title" content="Dhvanil Patel — Full Stack Software Engineer" />
+  <meta
+    property="og:description"
+    content="Full Stack Software Engineer &amp; Backend Specialist in Gujarat, India. Node.js, PostgreSQL, React, WebRTC, Socket.IO, and DOOH platforms."
+  />
+  <meta property="og:image" content="https://dhvanil.in/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Dhvanil Patel — Full Stack Software Engineer" />
+  <meta
+    name="twitter:description"
+    content="Official portfolio of Dhvanil Patel (Patel Dhvanil) — Node.js, PostgreSQL, React, WebRTC &amp; real-time systems."
+  />
+  <meta name="twitter:image" content="https://dhvanil.in/og-image.png" />
+
+  <!-- Minimal SVG Favicon -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2309090b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fafafa' font-family='monospace' font-size='32' font-weight='600'%3ED%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Structured Data (Schema.org Person) for Google Knowledge Graph & SEO -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Dhvanil Patel",
+      "alternateName": ["Patel Dhvanil", "dhvanil1403"],
+      "url": "https://dhvanil.in/",
+      "jobTitle": "Full Stack Software Engineer",
+      "description": "Full Stack Software Engineer and Backend Specialist with 5+ years of experience in Node.js, Express.js, PostgreSQL, React.js, WebSockets (Socket.IO), WebRTC, and DOOH platforms.",
+      "email": "mailto:dhvanil1403@gmail.com",
+      "telephone": "+919426580254",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Gandhinagar",
+        "addressRegion": "Gujarat",
+        "addressCountry": "IN"
+      },
+      "worksFor": {
+        "@type": "Organization",
+        "name": "AekAds"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/patel-dhvanil-1427b6307/",
+        "https://github.com/dhvanil1403",
+        "https://github.com/aekads/"
+      ],
+      "knowsAbout": [
+        "Node.js",
+        "Express.js",
+        "React.js",
+        "PostgreSQL",
+        "Sequelize",
+        "WebRTC",
+        "Socket.IO",
+        "WebSockets",
+        "REST APIs",
+        "RBAC",
+        "JWT",
+        "AWS",
+        "Cloudflare",
+        "DOOH Screen Management Systems"
+      ]
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle interactive monochrome 3D particle canvas -->
+  <canvas id="bg-3d" aria-hidden="true"></canvas>
+
+  <!-- Minimal top navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="wordmark">dhvanil.in</a>
+
+      <nav class="nav" id="nav" aria-label="Primary">
+        <a href="#work">Work</a>
+        <a href="#experience">Experience</a>
+        <a href="#notes">Notes</a>
+        <a href="#stack">Stack</a>
+        <a href="#repositories">Repositories</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="header-right">
+        <button type="button" class="link-btn" id="open-resume-btn">
+          Resume <span aria-hidden="true">&#8599;</span>
+        </button>
+        <button
+          type="button"
+          class="menu-btn"
+          id="menu-btn"
+          aria-label="Toggle menu"
+          aria-expanded="false"
+        >
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Editorial Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="hero-meta">Full Stack Software Engineer &middot; Gujarat, India</p>
+          <h1 class="hero-title">Patel Dhvanil</h1>
+          <p class="hero-lead">
+            I design and build backend architectures, real-time WebRTC and WebSocket systems,
+            and Digital Out-of-Home (DOOH) screen platforms. Over 5 years shipping production
+            software with Node.js, PostgreSQL, and React.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#work" class="btn-solid">Selected work</a>
+            <a href="#contact" class="btn-line">Get in touch</a>
+          </div>
+
+          <dl class="hero-facts">
+            <div>
+              <dt>Experience</dt>
+              <dd>5+ years</dd>
+            </div>
+            <div>
+              <dt>Current role</dt>
+              <dd>AekAds, Gandhinagar</dd>
+            </div>
+            <div>
+              <dt>Focus</dt>
+              <dd>APIs, DOOH &amp; Real-Time</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd><a href="mailto:dhvanil1403@gmail.com">dhvanil1403@gmail.com</a></dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="container hero-bottom">
+        <span class="mono-note">Move cursor to interact with the 3D field</span>
+        <div class="hero-socials">
+          <a href="https://github.com/dhvanil1403" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+          <a href="https://www.linkedin.com/in/patel-dhvanil-1427b6307/" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a>
+          <a href="https://github.com/aekads/" target="_blank" rel="noopener noreferrer">AekAds Org &#8599;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Work / Key Projects -->
+    <section id="work" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Selected Work</p>
+            <h2>Systems &amp; platforms I've built</h2>
+          </div>
+          <div class="tabs" id="project-filters" role="tablist" aria-label="Filter projects"></div>
+        </div>
+
+        <div class="project-list" id="projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- About & Engineering Approach -->
+    <section id="about" class="section border-top">
+      <div class="container about-layout">
+        <div>
+          <p class="eyebrow">About</p>
+          <h2 class="about-heading">Built for reliability, not just demos.</h2>
+        </div>
+        <div class="about-body">
+          <p>
+            I'm <strong>Dhvanil Patel</strong> (Patel Dhvanil), a Full Stack Software Engineer
+            and Backend Specialist based in Gandhinagar, Gujarat, India. Over the past 5+ years,
+            I've focused on the parts of web applications that have to stay fast and dependable
+            under real usage: relational schemas in PostgreSQL, clean REST APIs in Node.js,
+            JWT/RBAC security, and real-time pipelines over Socket.IO and WebRTC.
+          </p>
+          <p>
+            Currently at <strong>AekAds</strong>, I architect Digital Out-of-Home (DOOH) screen
+            management platforms, monitoring dashboards, automated PDF/Excel reporting workflows,
+            and cloud media delivery across AWS, Cloudflare, Render, and Cloudinary.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section id="experience" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Experience</p>
+            <h2>Career history</h2>
+          </div>
+          <p class="section-aside">March 2021 &ndash; Present</p>
+        </div>
+
+        <div class="exp-list-wrap" id="experience-timeline"></div>
+      </div>
+    </section>
+
+    <!-- Engineering Notes -->
+    <section id="notes" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Engineering Notes</p>
+            <h2>Short architecture write-ups</h2>
+          </div>
+          <p class="section-aside">Patterns from real-time &amp; backend systems.</p>
+        </div>
+
+        <div class="notes-list" id="notes-list"></div>
+      </div>
+    </section>
+
+    <!-- Technical Stack -->
+    <section id="stack" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Technical Stack</p>
+            <h2>Tools &amp; capabilities</h2>
+          </div>
+          <p class="section-aside">Production-tested across backend, data, real-time, and cloud.</p>
+        </div>
+
+        <div class="stack-table" id="skills-grid"></div>
+
+        <div class="expertise-strip">
+          <span class="expertise-title">Core areas</span>
+          <p id="additional-expertise" class="expertise-copy"></p>
+        </div>
+
+        <div class="certs-strip" id="certifications-wrap"></div>
+      </div>
+    </section>
+
+    <!-- GitHub Repositories -->
+    <section id="repositories" class="section border-top">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Repositories</p>
+            <h2>GitHub &amp; additional projects</h2>
+          </div>
+          <div class="tabs" id="repo-filters" role="tablist" aria-label="Filter repositories">
+            <button type="button" class="tab active" data-repo-filter="All">All</button>
+            <button type="button" class="tab" data-repo-filter="Personal">dhvanil1403</button>
+            <button type="button" class="tab" data-repo-filter="Organization">aekads</button>
+          </div>
+        </div>
+
+        <div class="repo-table" id="repos-grid"></div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section border-top">
+      <div class="container contact-layout">
+        <div class="contact-info">
+          <p class="eyebrow">Contact</p>
+          <h2>Get in touch</h2>
+          <p class="contact-lead">
+            Available to discuss full-stack engineering roles, backend architecture,
+            real-time systems, or technical consulting.
+          </p>
+
+          <div class="contact-rows" id="contact-cards"></div>
+        </div>
+
+        <form class="contact-form" id="contact-form">
+          <div class="field">
+            <label for="sender-name">Name</label>
+            <input id="sender-name" name="name" type="text" placeholder="Your name" required />
+          </div>
+          <div class="field">
+            <label for="sender-email">Email</label>
+            <input id="sender-email" name="email" type="email" placeholder="you@company.com" required />
+          </div>
+          <div class="field">
+            <label for="sender-subject">Subject</label>
+            <input id="sender-subject" name="subject" type="text" placeholder="Role, project, or question" required />
+          </div>
+          <div class="field">
+            <label for="sender-message">Message</label>
+            <textarea id="sender-message" name="message" rows="4" placeholder="Write your message..." required></textarea>
+          </div>
+          <button type="submit" class="btn-solid">Compose email</button>
+          <p class="form-hint">Opens your mail client addressed to dhvanil1403@gmail.com.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; <span id="year">2026</span> Patel Dhvanil</span>
+      <a href="#top">Back to top &uarr;</a>
+    </div>
+  </footer>
+
+  <!-- Project Case Study Drawer/Modal -->
+  <div class="modal-backdrop" id="project-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-bar">
+        <span class="mono-label">Project details</span>
+        <button type="button" class="close-btn" id="project-modal-close" aria-label="Close">Close</button>
+      </div>
+      <div id="project-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Printable Resume Modal -->
+  <div class="modal-backdrop" id="resume-modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sheet-wide">
+      <div class="modal-bar no-print">
+        <span class="mono-label">Patel Dhvanil — Resume</span>
+        <div class="modal-bar-actions">
+          <button type="button" class="btn-solid btn-compact" id="print-resume-btn">Print / Save PDF</button>
+          <button type="button" class="close-btn" id="resume-modal-close" aria-label="Close">Close</button>
+        </div>
+      </div>
+      <div id="resume-modal-body" class="resume-doc"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="scene3d.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
